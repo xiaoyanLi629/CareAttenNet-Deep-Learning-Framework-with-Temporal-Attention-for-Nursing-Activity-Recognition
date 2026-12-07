@@ -20,10 +20,10 @@
 
 <picture>
   <source srcset="docs/assets/hero.webp" type="image/webp">
-  <img src="docs/assets/hero.gif" alt="Animated explainer in four parts. Five inertial sensors on the body give 70 values at every time step. The recording is cut into windows of 20 time steps. One window passes through feature selection, correlation-aware processing, temporal attention and classification. The last part lists the test accuracy of the seven ablation variants: temporal attention alone reaches 78.33 percent and the full model 60.00 percent." width="720">
+  <img src="docs/assets/hero.gif" alt="Animated explainer in five steps. The recording of one nurse with the observer’s label; the feature gate with its 70 gate values; four convolution branches and the products of their outputs; the LSTM states and the attention weights; and the class probabilities of the model, followed by the paper’s printed accuracies of five architectures and seven ablation variants." width="720">
 </picture>
 
-<sub>From sensor signals to one prediction, after Section III and Figure 1 of the paper, followed by the ablation result of Table II (Baseline row omitted). The signals are four seconds of one SONAR recording (Konak et al. 2023, CC BY 4.0), rescaled for display. The figure of the nurse, the gate values and the attention weights are schematic, and the activity at the output is the label of the example window, not a recorded prediction.</sub>
+<sub>Animated explainer in five steps: one window of 20 time steps from one SONAR recording, followed through the model as implemented in the released code (class HybridNet), and then the paper’s printed results (Tables I and II). The model is the released code retrained with seed 0 for 10 of 200 epochs (not the checkpoint behind the paper’s tables). The window was chosen by a rule fixed beforehand: among the windows of a nurse whose recordings were not used to train this model, the one whose probability for its true class is the median. Its true label is “serve food”; the model’s highest probability, 0.42, is for “pour drinks”, and its probability for the true label is 0.06. The gate values, branch outputs, LSTM states, attention weights and probabilities are read from the model with forward hooks. The signals are from recording 197_sub8 of SONAR (CC BY 4.0).</sub>
 
 <sub>See the <a href="https://lixiaoyan629.com/projects/careatten/">project page</a> for the interactive figures.</sub>
 
@@ -85,22 +85,22 @@ According to Section III-C of the paper:
 3. A bidirectional LSTM encodes the sequence, and an attention layer assigns a weight to each time step.
 4. The weighted sum of the LSTM outputs, the last LSTM state and a global average of the convolutional features are concatenated and classified through a softmax layer.
 
-The two animations below follow one window through these stages. The first covers stages 1 and 2, which work across the 70 features; the second covers stages 3 and 4, which work across the 20 time steps.
+The two animations below follow one window through the model as implemented in the released code (class `HybridNet`), with the outputs of a model retrained for this page. The first covers the feature gate and the four convolution branches; the second covers the LSTM and the attention layer.
 
 <div align="center">
   <picture>
     <source srcset="docs/assets/features.webp" type="image/webp">
-    <img src="docs/assets/features.gif" alt="Animation in two parts. Feature selection: a window of 20 time steps by 70 features is averaged over time, passes through fully connected layers of 70, 35 and 70 units, and gives a gate between 0 and 1 for each feature, which scales the rows of the window. Correlation-aware processing: the selected features go through four lanes named quaternions, quaternion derivatives, speed and magnetic field, each with Conv1d, BatchNorm and ReLU; six pairwise correlations fill a four-by-four grid and are fused with the features." width="720">
+    <img src="docs/assets/features.gif" alt="Animation in three steps. Gate values: the 70 gate values of the window as a grid of five sensors by 14 values, with the lowest and the highest boxed. Gate applied: for the features with the lowest and the highest gate, the standardised row over the 20 time steps and the same row after the gate. Four groups: the 70 channels are split into groups of 20, 20, 15 and 15, each group goes through two convolution blocks and a pooling layer, and the pooled maps and the six products of pairs of them are drawn." width="720">
   </picture>
-  <br><sub>Feature selection and correlation-aware processing, after Figure 1 and Equations 3 to 6 of the paper. The window and its average over time are 20 time steps of one SONAR recording (Konak et al. 2023, CC BY 4.0), rescaled for display. The gate values and the cyan cells are schematic, and the four groups are drawn as lanes of equal size.</sub>
+  <br><sub>The two stages that work across the features, as implemented in the released code (class HybridNet), retrained with seed 0 for 10 of 200 epochs (not the checkpoint behind the paper’s tables). The gate values and the pooled maps are that model’s outputs for one window of recording 197_sub8, read with forward hooks; the colour scales are given in the figure.</sub>
 </div>
 
 <div align="center">
   <picture>
     <source srcset="docs/assets/attention.webp" type="image/webp">
-    <img src="docs/assets/attention.gif" alt="Animation: the fused features of 20 time steps are read by a forward and a backward LSTM; each step has an output of 128 values; one weight per step is drawn as a bar; the weighted sum of the outputs forms a context vector c; c, the last LSTM state and the average of the convolutional features are joined and pass through layers of 128 and 64 units to one activity." width="720">
+    <img src="docs/assets/attention.gif" alt="Animation in three steps. 100 positions: ten maps of ten positions are joined into a sequence of 100 positions, which the LSTM turns into 100 states of 64 numbers. Attention weights: one weight for each of the 100 positions, summing to 1, with the share in each map and the largest weight marked, and the weighted sum of the states. Other windows: the share of the attention weight in each of the ten maps for the 30 windows of the same ten seconds, and the mean over 13,231 windows of the same nurse." width="720">
   </picture>
-  <br><sub>Temporal attention and the classifier, after Figure 1 and Equations 7 to 12 of the paper. The attention weights are schematic (a softmax of invented scores), as are all cell values. The activity at the end is the label of the example window in the recording, not a recorded prediction.</sub>
+  <br><sub>The LSTM and the attention layer as implemented in the released code, retrained with seed 0 for 10 of 200 epochs (not the checkpoint behind the paper’s tables). The states and weights are that model’s outputs for one window of recording 197_sub8 and for the windows around it; the last row of the matrix is the mean over 13,231 windows of the nurse whose recordings were not used for training.</sub>
 </div>
 
 Training uses AdamW (learning rate 1e-4, weight decay 1e-4), cross-entropy with label smoothing 0.1, batch size 8 and gradient clipping at 1.0. The paper lists four baselines: a CNN-LSTM, a correlation-aware CNN, an LSTM with eight-head self-attention and a feature-selective network.
