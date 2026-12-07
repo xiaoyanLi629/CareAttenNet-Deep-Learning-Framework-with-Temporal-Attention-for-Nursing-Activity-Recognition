@@ -20,10 +20,12 @@
 
 <picture>
   <source srcset="docs/assets/hero.webp" type="image/webp">
-  <img src="docs/assets/hero.gif" alt="Animated bar chart of test accuracy for seven ablation variants of CareAttenNet. Temporal attention alone reaches 78.33 percent and the full model 60.00 percent." width="720">
+  <img src="docs/assets/hero.gif" alt="Animated explainer in four parts. Five inertial sensors on the body give 70 values at every time step. The recording is cut into windows of 20 time steps. One window passes through feature selection, correlation-aware processing, temporal attention and classification. The last part lists the test accuracy of the seven ablation variants: temporal attention alone reaches 78.33 percent and the full model 60.00 percent." width="720">
 </picture>
 
-<sub>Test accuracy of the ablation variants, redrawn from Table II of the paper (Baseline row omitted).</sub>
+<sub>From sensor signals to one prediction, after Section III and Figure 1 of the paper, followed by the ablation result of Table II (Baseline row omitted). The signals are four seconds of one SONAR recording (Konak et al. 2023, CC BY 4.0), rescaled for display. The figure of the nurse, the gate values and the attention weights are schematic, and the activity at the output is the label of the example window, not a recorded prediction.</sub>
+
+<sub>See the <a href="https://lixiaoyan629.com/projects/careatten/">project page</a> for the interactive figures.</sub>
 
 </div>
 
@@ -82,6 +84,24 @@ According to Section III-C of the paper:
 2. The correlation-aware stage computes a batch-wise correlation matrix of the gated features and passes the original and the correlation-weighted features jointly through a one-dimensional convolution.
 3. A bidirectional LSTM encodes the sequence, and an attention layer assigns a weight to each time step.
 4. The weighted sum of the LSTM outputs, the last LSTM state and a global average of the convolutional features are concatenated and classified through a softmax layer.
+
+The two animations below follow one window through these stages. The first covers stages 1 and 2, which work across the 70 features; the second covers stages 3 and 4, which work across the 20 time steps.
+
+<div align="center">
+  <picture>
+    <source srcset="docs/assets/features.webp" type="image/webp">
+    <img src="docs/assets/features.gif" alt="Animation in two parts. Feature selection: a window of 20 time steps by 70 features is averaged over time, passes through fully connected layers of 70, 35 and 70 units, and gives a gate between 0 and 1 for each feature, which scales the rows of the window. Correlation-aware processing: the selected features go through four lanes named quaternions, quaternion derivatives, speed and magnetic field, each with Conv1d, BatchNorm and ReLU; six pairwise correlations fill a four-by-four grid and are fused with the features." width="720">
+  </picture>
+  <br><sub>Feature selection and correlation-aware processing, after Figure 1 and Equations 3 to 6 of the paper. The window and its average over time are 20 time steps of one SONAR recording (Konak et al. 2023, CC BY 4.0), rescaled for display. The gate values and the cyan cells are schematic, and the four groups are drawn as lanes of equal size.</sub>
+</div>
+
+<div align="center">
+  <picture>
+    <source srcset="docs/assets/attention.webp" type="image/webp">
+    <img src="docs/assets/attention.gif" alt="Animation: the fused features of 20 time steps are read by a forward and a backward LSTM; each step has an output of 128 values; one weight per step is drawn as a bar; the weighted sum of the outputs forms a context vector c; c, the last LSTM state and the average of the convolutional features are joined and pass through layers of 128 and 64 units to one activity." width="720">
+  </picture>
+  <br><sub>Temporal attention and the classifier, after Figure 1 and Equations 7 to 12 of the paper. The attention weights are schematic (a softmax of invented scores), as are all cell values. The activity at the end is the label of the example window in the recording, not a recorded prediction.</sub>
+</div>
 
 Training uses AdamW (learning rate 1e-4, weight decay 1e-4), cross-entropy with label smoothing 0.1, batch size 8 and gradient clipping at 1.0. The paper lists four baselines: a CNN-LSTM, a correlation-aware CNN, an LSTM with eight-head self-attention and a feature-selective network.
 
